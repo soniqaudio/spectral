@@ -22,6 +22,7 @@ const Page = () => {
   const [preset, setPreset] = useState<(typeof presets)[number]['value']>('saw');
   const [intensity, setIntensity] = useState(0.75);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [openSwatch, setOpenSwatch] = useState<number | null>(null);
   const { audioRef, loadFile, togglePlayback, isPlaying, fileName, energyRef } = useAudioAnalyser();
 
   return (
@@ -32,6 +33,14 @@ const Page = () => {
         alignItems: 'center',
         justifyContent: 'center',
         padding: '1.5rem',
+        background: `
+          radial-gradient(circle at 20% 20%, ${accentStops[1]}18, transparent 40%),
+          radial-gradient(circle at 80% 30%, ${accentStops[1]}15, transparent 45%),
+          radial-gradient(circle at 50% 70%, ${accentStops[1]}12, transparent 50%),
+          radial-gradient(circle at 10% 80%, ${accentStops[1]}10, transparent 35%),
+          #000
+        `,
+        transition: 'background 0.6s ease',
       }}
     >
       <div
@@ -130,6 +139,9 @@ const Page = () => {
                 <ColorSwatch
                   key={idx}
                   value={stop}
+                  isOpen={openSwatch === idx}
+                  onOpen={() => setOpenSwatch(idx)}
+                  onClose={() => setOpenSwatch(null)}
                   onChange={(hex) => {
                     const next = [...accentStops] as [string, string, string];
                     next[idx] = hex;
