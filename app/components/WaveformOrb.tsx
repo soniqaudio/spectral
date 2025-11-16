@@ -97,7 +97,11 @@ const WaveformOrb = ({
         height: 'min(72vw, 520px)',
         borderRadius: '36px',
         background: '#050505',
-        boxShadow: '0 35px 90px rgba(0, 0, 0, 0.85)',
+        boxShadow: `
+          0 0 0 1px rgba(255,255,255,0.06),
+          0 0 40px ${accentStops[1]}20,
+          0 35px 90px rgba(0, 0, 0, 0.85)
+        `,
         overflow: 'hidden',
       }}
     >

@@ -34,10 +34,9 @@ const Page = () => {
         justifyContent: 'center',
         padding: '1.5rem',
         background: `
-          radial-gradient(circle at 20% 20%, ${accentStops[1]}18, transparent 40%),
-          radial-gradient(circle at 80% 30%, ${accentStops[1]}15, transparent 45%),
-          radial-gradient(circle at 50% 70%, ${accentStops[1]}12, transparent 50%),
-          radial-gradient(circle at 10% 80%, ${accentStops[1]}10, transparent 35%),
+          radial-gradient(ellipse 80% 50% at 50% -20%, ${accentStops[1]}08, transparent 50%),
+          radial-gradient(ellipse 60% 40% at 10% 50%, ${accentStops[1]}06, transparent 50%),
+          radial-gradient(ellipse 60% 40% at 90% 50%, ${accentStops[1]}06, transparent 50%),
           #000
         `,
         transition: 'background 0.6s ease',
@@ -222,7 +221,7 @@ const Page = () => {
             justifyContent: 'center',
           }}
         >
-          <div style={{ width: 'min(70vw, 640px)' }}>
+          <div style={{ width: 'min(80vw, 720px)' }}>
             <WaveformOrb
               accentStops={accentStops}
               preset={preset}
