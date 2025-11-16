@@ -5,7 +5,10 @@ import WaveformOrb from './components/WaveformOrb';
 
 const presets = [
   { label: 'Saw Pulse', value: 'saw' },
-  { label: 'Particle Halo', value: 'halo' },
+  { label: 'Dotted Sweep', value: 'dots' },
+  { label: 'Multi Ribbon', value: 'ribbons' },
+  { label: 'Pulse Beams', value: 'beams' },
+  { label: 'Scatter Field', value: 'scatter' },
 ] as const;
 
 const Page = () => {
