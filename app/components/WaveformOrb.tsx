@@ -4,7 +4,7 @@ import { drawDottedSweep } from '../lib/renderers/dottedSweep';
 import { drawMultiRibbon } from '../lib/renderers/multiRibbon';
 import { drawPulseBeams } from '../lib/renderers/pulseBeams';
 import { drawScatterField } from '../lib/renderers/scatterField';
-import { GradientStops, SpectralRenderer } from '../lib/renderers/types';
+import { EnergyBands, GradientStops, SpectralRenderer } from '../lib/renderers/types';
 
 const rendererMap: Record<'saw' | 'dots' | 'ribbons' | 'beams' | 'scatter', SpectralRenderer> = {
   saw: drawSawPulse,
@@ -18,12 +18,14 @@ export type WaveformOrbProps = {
   accentStops?: GradientStops;
   intensity?: number;
   preset?: 'saw' | 'dots' | 'ribbons' | 'beams' | 'scatter';
+  energyRef?: React.MutableRefObject<EnergyBands>;
 };
 
 const WaveformOrb = ({
   accentStops = ['#ffffff', '#bbbbbb', '#777777'],
   intensity = 0.75,
   preset = 'saw',
+  energyRef,
 }: WaveformOrbProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -72,6 +74,7 @@ const WaveformOrb = ({
         accentStops,
         intensity,
         time: timestamp * 0.0012,
+        energy: energyRef?.current,
       });
 
       ctx.restore();

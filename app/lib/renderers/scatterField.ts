@@ -11,11 +11,12 @@ const waveform = (progress: number, lane: number, { time, intensity }: RendererP
 };
 
 export const drawScatterField: SpectralRenderer = (ctx, size, params) => {
-  const { accentStops } = params;
+  const { accentStops, energy } = params;
   const width = size * 0.86;
   const left = -width / 2;
   const height = size * 0.3;
   const gradient = createLinearGradient(ctx, [left, 0], [left + width, 0], accentStops);
+  const energyFactor = 1 + (energy?.bass ?? energy?.overall ?? 0) * 1.2;
 
   for (let lane = 0; lane < LANES; lane += 1) {
     const offset = (lane - (LANES - 1) / 2) * size * 0.05;
@@ -24,7 +25,7 @@ export const drawScatterField: SpectralRenderer = (ctx, size, params) => {
       const progress = i / SEGMENTS;
       const x = left + progress * width;
       const envelope = Math.pow(Math.sin(progress * Math.PI), 0.85);
-      const y = waveform(progress, lane, params) * height * envelope + offset;
+      const y = waveform(progress, lane, params) * height * envelope * energyFactor + offset;
       if (i === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     }
@@ -38,7 +39,7 @@ export const drawScatterField: SpectralRenderer = (ctx, size, params) => {
       const progress = i / SEGMENTS;
       const x = left + progress * width;
       const envelope = Math.pow(Math.sin(progress * Math.PI), 0.85);
-      const y = waveform(progress, lane, params) * height * envelope + offset;
+      const y = waveform(progress, lane, params) * height * envelope * energyFactor + offset;
       ctx.fillStyle = accentStops[(lane + i) % accentStops.length];
       ctx.beginPath();
       ctx.arc(x, y, 0.7 + envelope * 0.6, 0, Math.PI * 2);

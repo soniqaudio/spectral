@@ -2,6 +2,8 @@
 
 import { useRef, useState } from 'react';
 import WaveformOrb from './components/WaveformOrb';
+import useAudioAnalyser from './hooks/useAudioAnalyser';
+import ColorSwatch from './components/ColorSwatch';
 
 const presets = [
   { label: 'Saw Pulse', value: 'saw' },
@@ -20,13 +22,15 @@ const Page = () => {
   const [preset, setPreset] = useState<(typeof presets)[number]['value']>('saw');
   const [intensity, setIntensity] = useState(0.75);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { audioRef, loadFile, togglePlayback, isPlaying, fileName, energyRef } = useAudioAnalyser();
 
   return (
     <main
       style={{
         minHeight: '100vh',
-        display: 'grid',
-        placeItems: 'center',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
         padding: '1.5rem',
       }}
     >
@@ -34,8 +38,9 @@ const Page = () => {
         style={{
           display: 'flex',
           gap: '1.5rem',
-          width: 'min(92vw, 960px)',
-          maxWidth: '960px',
+          width: 'min(96vw, 1200px)',
+          maxWidth: '1200px',
+          alignItems: 'center',
         }}
       >
         <aside
@@ -56,10 +61,10 @@ const Page = () => {
             type="file"
             accept="audio/*"
             style={{ display: 'none' }}
-            onChange={(event) => {
+            onChange={async (event) => {
               const file = event.target.files?.[0];
               if (file) {
-                alert(`Pretending to import: ${file.name}`);
+                await loadFile(file);
                 event.target.value = '';
               }
             }}
@@ -80,6 +85,27 @@ const Page = () => {
           >
             Import Audio
           </button>
+          <button
+            onClick={togglePlayback}
+            style={{
+              padding: '0.65rem 1rem',
+              borderRadius: '12px',
+              border: '1px solid rgba(255,255,255,0.15)',
+              background: isPlaying
+                ? 'rgba(255,255,255,0.1)'
+                : 'linear-gradient(135deg, rgba(255,255,255,0.02), rgba(255,255,255,0.05))',
+              color: 'rgba(255,255,255,0.8)',
+              fontSize: '0.85rem',
+              cursor: 'pointer',
+            }}
+          >
+            {isPlaying ? 'Pause' : 'Play'}
+          </button>
+          {fileName && (
+            <p style={{ margin: 0, fontSize: '0.75rem', color: 'rgba(255,255,255,0.45)' }}>
+              Loaded: {fileName}
+            </p>
+          )}
 
           <div>
             <p
@@ -101,23 +127,13 @@ const Page = () => {
               }}
             >
               {accentStops.map((stop, idx) => (
-                <input
+                <ColorSwatch
                   key={idx}
-                  type="color"
                   value={stop}
-                  onChange={(event) => {
+                  onChange={(hex) => {
                     const next = [...accentStops] as [string, string, string];
-                    next[idx] = event.target.value;
+                    next[idx] = hex;
                     setAccentStops(next);
-                  }}
-                  style={{
-                    width: '100%',
-                    height: '42px',
-                    borderRadius: '14px',
-                    background: 'transparent',
-                    border: '1px solid rgba(255,255,255,0.2)',
-                    cursor: 'pointer',
-                    padding: 0,
                   }}
                 />
               ))}
@@ -142,17 +158,18 @@ const Page = () => {
                   key={value}
                   onClick={() => setPreset(value)}
                   style={{
-                    border: '1px solid rgba(255,255,255,0.12)',
+                    border: '1px solid rgba(255,255,255,0.08)',
                     borderRadius: '14px',
                     padding: '0.65rem 0.9rem',
                     textAlign: 'left',
                     background:
                       preset === value
-                        ? 'rgba(255,255,255,0.08)'
+                        ? `linear-gradient(135deg, ${accentStops[1]}33, ${accentStops[1]}11)`
                         : 'linear-gradient(135deg, rgba(255,255,255,0.01), rgba(255,255,255,0.04))',
-                    color: 'rgba(255,255,255,0.8)',
+                    color: 'rgba(255,255,255,0.82)',
                     fontSize: '0.85rem',
                     cursor: 'pointer',
+                    transition: 'background 0.2s ease',
                   }}
                 >
                   {label}
@@ -180,13 +197,30 @@ const Page = () => {
               step={0.01}
               value={intensity}
               onChange={(event) => setIntensity(Number(event.target.value))}
-              style={{ width: '100%' }}
+              style={{ width: '100%', accentColor: accentStops[1] }}
             />
           </div>
         </aside>
 
-        <WaveformOrb accentStops={accentStops} preset={preset} intensity={intensity} />
+        <div
+          style={{
+            flex: 1,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <div style={{ width: 'min(70vw, 640px)' }}>
+            <WaveformOrb
+              accentStops={accentStops}
+              preset={preset}
+              intensity={intensity}
+              energyRef={energyRef}
+            />
+          </div>
+        </div>
       </div>
+      <audio ref={audioRef} hidden />
     </main>
   );
 };

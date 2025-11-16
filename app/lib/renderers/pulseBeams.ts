@@ -10,10 +10,10 @@ const waveform = (progress: number, { intensity, time }: RendererParams) => {
 };
 
 export const drawPulseBeams: SpectralRenderer = (ctx, size, params) => {
-  const { accentStops } = params;
+  const { accentStops, energy } = params;
   const width = size * 0.82;
   const left = -width / 2;
-  const baseHeight = size * 0.26;
+  const baseHeight = size * (0.16 + (energy?.bass ?? energy?.overall ?? 0) * 0.32);
   const gradient = createLinearGradient(ctx, [left, 0], [left + width, 0], accentStops);
 
   ctx.strokeStyle = gradient;

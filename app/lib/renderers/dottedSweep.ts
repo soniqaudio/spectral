@@ -12,17 +12,18 @@ const waveform = (progress: number, depth: number, { time }: RendererParams) => 
 };
 
 export const drawDottedSweep: SpectralRenderer = (ctx, size, params) => {
-  const { accentStops, intensity, time } = params;
+  const { accentStops, intensity, time, energy } = params;
   const width = size * 0.82;
   const height = size * 0.28;
   const left = -width / 2;
   const gradient = createLinearGradient(ctx, [left, 0], [left + width, 0], accentStops);
+  const energyFactor = 1 + (energy?.bass ?? energy?.overall ?? 0) * 1.1;
 
   for (let line = 0; line < LINES; line += 1) {
     const depth = line / (LINES - 1);
     const yOffset = (depth - 0.5) * size * 0.12;
     const thickness = 1.2 - depth * 0.7;
-    const amplitude = 0.5 + intensity * 0.5;
+    const amplitude = (0.5 + intensity * 0.5) * energyFactor;
 
     ctx.beginPath();
     for (let i = 0; i < POINTS; i += 1) {

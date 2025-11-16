@@ -11,16 +11,17 @@ const laneWave = (progress: number, lane: number, time: number) => {
 };
 
 export const drawMultiRibbon: SpectralRenderer = (ctx, size, params) => {
-  const { accentStops, intensity, time } = params;
+  const { accentStops, intensity, time, energy } = params;
   const width = size * 0.86;
   const height = size * 0.35;
   const left = -width / 2;
   const gradient = createLinearGradient(ctx, [left, 0], [left + width, 0], accentStops);
+  const energyFactor = 1 + (energy?.bass ?? energy?.overall ?? 0) * 1.4;
 
   for (let band = 0; band < BANDS; band += 1) {
     const offset = (band - (BANDS - 1) / 2) * size * 0.07;
     const thickness = 1.4 - band * 0.2;
-    const amplitude = 0.7 + (1 - band / BANDS) * 0.5 * intensity;
+    const amplitude = (0.7 + (1 - band / BANDS) * 0.5 * intensity) * energyFactor;
 
     ctx.beginPath();
     for (let i = 0; i < POINTS; i += 1) {

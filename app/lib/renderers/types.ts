@@ -1,9 +1,17 @@
 export type GradientStops = [string, string, string];
 
+export type EnergyBands = {
+  bass: number;
+  mid: number;
+  treble: number;
+  overall: number;
+};
+
 export type RendererParams = {
   accentStops: GradientStops;
-  intensity: number; // 0-1 normalized
-  time: number; // seconds
+  intensity: number; // baseline UI intensity
+  time: number;
+  energy?: EnergyBands;
 };
 
 export type SpectralRenderer = (

@@ -21,10 +21,11 @@ const getWaveformValue = (
 };
 
 export const drawSawPulse: SpectralRenderer = (ctx, size, params) => {
-  const { accentStops, intensity, time } = params;
+  const { accentStops, intensity, time, energy } = params;
   const width = size * 0.82;
   const left = -width / 2;
   const waveHeight = size * 0.22;
+  const energyFactor = 1 + (energy?.bass ?? energy?.overall ?? 0) * 1.3;
 
   const gradient = createLinearGradient(ctx, [left, 0], [left + width, 0], accentStops);
 
@@ -32,7 +33,7 @@ export const drawSawPulse: SpectralRenderer = (ctx, size, params) => {
     const depth = layer / (LAYER_COUNT - 1);
     const yOffset = (depth - 0.5) * size * 0.08;
     const thickness = 1.2 - depth * 0.7;
-    const amplitudeScale = 0.45 + (1 - depth) * 0.5 * (0.7 + intensity * 0.6);
+    const amplitudeScale = (0.45 + (1 - depth) * 0.5 * (0.7 + intensity * 0.6)) * energyFactor;
     const phaseShift = depth * 2.3;
 
     ctx.beginPath();
